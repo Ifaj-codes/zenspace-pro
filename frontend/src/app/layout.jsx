@@ -3,7 +3,7 @@ import { ThemeProvider } from '../context/ThemeContext';
 import { AuthProvider } from '../context/AuthContext';
 
 export const metadata = {
-  title: 'ZenSpace Pro — Task, Calendar & Notes Workspace',
+  title: 'ZenSpace — Task, Calendar & Notes Workspace',
   description: 'Focused personal workspace with priority task tracking, calendar schedule sync, and Markdown notes.',
 };
 

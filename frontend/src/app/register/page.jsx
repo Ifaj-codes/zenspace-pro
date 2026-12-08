@@ -60,7 +60,7 @@ export default function RegisterPage() {
             <CheckSquare className="w-4 h-4" />
           </div>
           <span className="font-display font-black text-xl text-duo-greenDark dark:text-duo-green">
-            zenspace pro
+            zenspace
           </span>
         </Link>
         <button
@@ -189,7 +189,7 @@ export default function RegisterPage() {
       </main>
 
       <footer className="py-4 text-center text-xs text-ink-muted-light dark:text-ink-muted-dark font-medium">
-        ZenSpace Pro — Week 1–3 Core Workspace
+        ZenSpace — Task, Calendar &amp; Notes Workspace
       </footer>
     </div>
   );

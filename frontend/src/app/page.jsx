@@ -170,7 +170,7 @@ export default function DashboardPage() {
           <CheckSquare className="w-6 h-6" />
         </div>
         <p className="font-display font-bold text-sm text-ink-secondary-light dark:text-ink-secondary-dark">
-          {authLoading ? 'Loading ZenSpace Pro...' : 'Opening Sign In...'}
+          {authLoading ? 'Loading ZenSpace...' : 'Opening Sign In...'}
         </p>
         {!authLoading && !isAuthenticated && (
           <Link href="/login" className="btn-duo-green px-4 py-2 text-xs">

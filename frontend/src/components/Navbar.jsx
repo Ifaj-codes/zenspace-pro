@@ -75,8 +75,8 @@ export default function Navbar({ onOpenQuickAdd, onDataRefresh }) {
               <CheckSquare className="w-5 h-5" />
             </div>
             <div className="min-w-0">
-              <span className="font-display font-black text-lg tracking-tight text-duo-greenDark dark:text-duo-green block leading-none">
-                zenspace pro
+              <span className="font-display font-black text-xl tracking-tight text-duo-greenDark dark:text-duo-green block leading-none">
+                zenspace
               </span>
               <span className="text-[11px] font-semibold text-ink-muted-light dark:text-ink-muted-dark mt-0.5 block">
                 Task &amp; Notes Hub
@@ -205,8 +205,8 @@ export default function Navbar({ onOpenQuickAdd, onDataRefresh }) {
           <div className="w-7 h-7 rounded-lg bg-duo-green text-white flex items-center justify-center">
             <CheckSquare className="w-4 h-4" />
           </div>
-          <span className="font-display font-black text-base text-duo-greenDark dark:text-duo-green">
-            zenspace pro
+          <span className="font-display font-black text-lg text-duo-greenDark dark:text-duo-green">
+            zenspace
           </span>
         </Link>
 

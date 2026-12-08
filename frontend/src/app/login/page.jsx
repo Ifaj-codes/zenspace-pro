@@ -67,7 +67,7 @@ export default function LoginPage() {
             <CheckSquare className="w-4 h-4" />
           </div>
           <span className="font-display font-black text-xl text-duo-greenDark dark:text-duo-green">
-            zenspace pro
+            zenspace
           </span>
         </Link>
         <button
@@ -83,7 +83,7 @@ export default function LoginPage() {
         <div className="w-full max-w-md space-y-6">
           <div className="text-center space-y-2">
             <h1 className="text-3xl font-display font-black tracking-tight text-ink-primary-light dark:text-ink-primary-dark">
-              Welcome to ZenSpace Pro
+              Welcome to ZenSpace
             </h1>
             <p className="text-sm text-ink-secondary-light dark:text-ink-secondary-dark font-medium">
               Tasks, calendar scheduling, and Markdown notes synced in one workspace.
@@ -161,7 +161,7 @@ export default function LoginPage() {
             </form>
 
             <div className="pt-1 text-center text-xs font-medium text-ink-secondary-light dark:text-ink-secondary-dark">
-              New to ZenSpace Pro?{' '}
+              New to ZenSpace?{' '}
               <Link href="/register" className="font-display font-extrabold text-duo-greenDark dark:text-duo-green hover:underline">
                 Create free account
               </Link>
@@ -171,7 +171,7 @@ export default function LoginPage() {
       </main>
 
       <footer className="py-4 text-center text-xs text-ink-muted-light dark:text-ink-muted-dark font-medium">
-        ZenSpace Pro — Week 1–3 Core Workspace
+        ZenSpace — Task, Calendar &amp; Notes Workspace
       </footer>
     </div>
   );
