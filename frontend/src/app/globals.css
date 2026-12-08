@@ -1,0 +1,138 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --bg-canvas: #f6f8f5;
+    --bg-surface: #ffffff;
+    --border-subtle: #dde7da;
+    --text-primary: #222923;
+    --text-secondary: #556357;
+    --text-muted: #849286;
+    --brand-accent: #58cc02;
+  }
+
+  .dark {
+    --bg-canvas: #111915;
+    --bg-surface: #18231d;
+    --border-subtle: #283a30;
+    --text-primary: #f0f5f1;
+    --text-secondary: #a1b3a5;
+    --text-muted: #6c8072;
+    --brand-accent: #58cc02;
+  }
+
+  body {
+    background-color: var(--bg-canvas);
+    color: var(--text-primary);
+    font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    min-height: 100vh;
+  }
+}
+
+/* Clean tactile push buttons + calm, structured cards */
+@layer components {
+  .btn-duo-green {
+    @apply bg-[#58cc02] hover:bg-[#52be02] text-white font-display font-bold tracking-normal
+           border-b-[3px] border-[#439b01] active:border-b-0 active:translate-y-[2px]
+           rounded-xl transition-all duration-100 select-none;
+  }
+
+  .btn-duo-blue {
+    @apply bg-[#1cb0f6] hover:bg-[#17a3e6] text-white font-display font-bold tracking-normal
+           border-b-[3px] border-[#158cc4] active:border-b-0 active:translate-y-[2px]
+           rounded-xl transition-all duration-100 select-none;
+  }
+
+  .btn-duo-white {
+    @apply bg-white dark:bg-[#1e2c24] hover:bg-[#f3f8f1] dark:hover:bg-[#24352c]
+           text-[#222923] dark:text-[#f0f5f1] font-display font-bold
+           border border-[#d5e1d1] dark:border-[#2e4337] border-b-[3px] border-b-[#c2d2bd] dark:border-b-[#223329]
+           active:border-b active:translate-y-[2px]
+           rounded-xl transition-all duration-100 select-none;
+  }
+
+  .card-duo {
+    @apply bg-white dark:bg-[#18231d] border border-[#dce6d8] dark:border-[#283a30]
+           shadow-[0_1px_3px_rgba(20,40,25,0.04)] rounded-2xl;
+  }
+}
+
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #c7d9c1;
+  border-radius: 9999px;
+}
+
+.dark ::-webkit-scrollbar-thumb {
+  background: #2c4134;
+}
+
+*:focus-visible {
+  outline: 2px solid #58cc02;
+  outline-offset: 2px;
+}
+
+@keyframes zen-bob {
+  0%, 100% {
+    transform: translateY(0px) rotate(0deg);
+  }
+  50% {
+    transform: translateY(-2.5px) rotate(1.5deg);
+  }
+}
+
+@keyframes zen-leaf {
+  0%, 100% {
+    transform: rotate(0deg);
+  }
+  30% {
+    transform: rotate(8deg);
+  }
+  70% {
+    transform: rotate(-6deg);
+  }
+}
+
+@keyframes zen-boop {
+  0% {
+    transform: scale(1) rotate(0deg);
+  }
+  25% {
+    transform: scale(1.16, 0.86) rotate(-7deg);
+  }
+  55% {
+    transform: scale(0.93, 1.12) translateY(-5px) rotate(7deg);
+  }
+  80% {
+    transform: scale(1.04, 0.96) rotate(-2deg);
+  }
+  100% {
+    transform: scale(1) rotate(0deg);
+  }
+}
+
+.zen-idle {
+  animation: zen-bob 3.2s ease-in-out infinite;
+}
+
+.zen-leaf {
+  transform-box: fill-box;
+  transform-origin: bottom left;
+  animation: zen-leaf 3.6s ease-in-out infinite;
+}
+
+.zen-boop {
+  animation: zen-boop 0.55s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
