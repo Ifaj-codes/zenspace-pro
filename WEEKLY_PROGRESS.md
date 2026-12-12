@@ -1,25 +1,21 @@
-# ZenSpace Pro — Week 1 to Week 3 Progress Log
+# ZenSpace — Progress Log (Weeks 1–3)
 
-Current implementation scope covers **Weeks 1–3** (Core Architecture, Auth, Tasks, Calendar Sync, Markdown Notes, and PostgreSQL Persistence).
+## Completed Milestones
 
-## Implemented Milestones (Weeks 1–3)
+### Week 1 — Setup & Authentication
+- Initialized Next.js 14 App Router (`frontend/`) and Express REST structure (`backend/`).
+- Configured Tailwind CSS theme tokens, typography, and Light/Dark mode (`ThemeContext`).
+- Built JWT login, registration, and Demo Workspace flow (`/login`, `/register`, `AuthContext`).
 
-### Week 1 — Project Setup, Auth & Core Layout
-- Monorepo setup (`frontend/` Next.js 14 App Router + `backend/` Express REST API) and Tailwind CSS design system (`globals.css`, light/dark `ThemeContext`).
-- JWT-based authentication (`AuthContext`, `/login`, `/register`, 1-click Demo Workspace `demo@zenspace.app`).
-- Responsive navigation shell (`Navbar`), `Today` overview (`/`) and `QuickAddModal`.
+### Week 2 — Dashboard, Task Manager & Calendar Sync
+- Implemented `Today` overview dashboard, `QuickAddModal`, `TaskModal`, and `/tasks` filtering.
+- Built Monthly and Weekly calendar views (`/calendar`) synced with scheduled events and task deadlines.
 
-### Week 2 — Task Manager & Calendar Synchronization
-- Full Task Management (`/tasks`) with inline quick capture, priority levels (`High`, `Medium`, `Low`), completion toggles, search/filters, `TaskModal`, and portal dropdown (`CleanSelect`).
-- Interactive Calendar (`/calendar`) supporting Monthly and Weekly grids, event creation (`EventModal`), and automatic synchronization with task deadlines.
+### Week 3 — Markdown Notes & PostgreSQL Integration
+- Built Markdown notes editor, live preview, `#tag` filtering, and pinned dashboard notes (`/notes`).
+- Connected **Neon Serverless PostgreSQL** (`src/lib/db.js`, `/api/[...path]`) for multi-device data persistence.
 
-### Week 3 — Markdown Notes & PostgreSQL Database Persistence
-- Rich Markdown Notes (`/notes`) with `#tag` filtering, pinned notes preview on the dashboard, live Markdown preview (`MarkdownMessage`), and `NoteModal`.
-- Permanent **Neon Serverless PostgreSQL** integration (`src/lib/db.js`, `/api/[...path]`) with user-scoped tables (`zenspace_users`, `zenspace_tasks`, `zenspace_events`, `zenspace_notes`) and cross-device sync.
-
----
-
-## Upcoming Milestones (Week 4+ Roadmap)
-- **Week 4:** Focus Sprint Timer & Pomodoro tracking widget.
-- **Week 5:** Daily activity analytics charts & scheduled browser reminders/alarms.
-- **Week 6:** Study assistant integration & final production deployment polish.
+## Planned Next
+- **Week 4:** Pomodoro study timer & session tracking.
+- **Week 5:** Weekly progress charts & due-date reminders.
+- **Week 6:** Final UI polish & testing.
