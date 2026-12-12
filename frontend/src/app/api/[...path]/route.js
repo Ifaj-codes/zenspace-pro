@@ -19,7 +19,7 @@ export async function GET(request, { params }) {
     if (fullPath === 'health') {
       return NextResponse.json({
         status: 'healthy',
-        project: 'ZenSpace — Smart Focus & Productivity Hub',
+        project: 'ZenSpace — Task, Calendar & Notes Workspace',
         database: db.isPostgres() ? 'neon-postgres' : 'memory',
         timestamp: new Date().toISOString(),
       });
