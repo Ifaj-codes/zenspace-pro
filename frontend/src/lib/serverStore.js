@@ -136,6 +136,17 @@ export const createStarterDataForUser = (userId) => ({
       updatedAt: new Date().toISOString(),
     },
   ],
+  focusSessions: [
+    {
+      _id: generateId(),
+      userId,
+      taskId: '',
+      taskTitle: 'Complete Priority Project Milestone',
+      mode: 'Focus',
+      durationMinutes: 25,
+      completedAt: new Date().toISOString(),
+    },
+  ],
 });
 
 const starter = createStarterDataForUser(demoUserId);
@@ -156,6 +167,7 @@ let store = {
   tasks: starter.tasks,
   events: starter.events,
   notes: starter.notes,
+  focusSessions: starter.focusSessions,
 };
 
 export const serverStore = {

@@ -54,6 +54,14 @@ export async function GET(request, { params }) {
       return NextResponse.json({ success: true, data: stats });
     }
 
+    if (fullPath === 'focus-sessions') {
+      const [sessions, focusStats] = await Promise.all([
+        db.listFocusSessions(user.id),
+        db.getFocusStats(user.id),
+      ]);
+      return NextResponse.json({ success: true, data: { sessions, focusStats } });
+    }
+
     if (fullPath === 'sync/overview') {
       const today = new Date().toISOString().split('T')[0];
       const [userTasks, userEvents, userNotes] = await Promise.all([
@@ -319,6 +327,11 @@ export async function POST(request, { params }) {
       return NextResponse.json({ success: true, data: newNote }, { status: 201 });
     }
 
+    if (fullPath === 'focus-sessions') {
+      const result = await db.createFocusSession(user.id, body);
+      return NextResponse.json({ success: true, data: result }, { status: 201 });
+    }
+
     return NextResponse.json({ success: false, message: 'Route not found' }, { status: 404 });
   } catch (err) {
     console.error('POST /api error:', err);
@@ -429,6 +442,11 @@ export async function DELETE(request, { params }) {
 
     if (path[0] === 'notes' && path[1]) {
       const deleted = await db.deleteNote(user.id, path[1]);
+      if (deleted) return NextResponse.json({ success: true, message: 'Deleted' });
+    }
+
+    if (path[0] === 'focus-sessions' && path[1]) {
+      const deleted = await db.deleteFocusSession(user.id, path[1]);
       if (deleted) return NextResponse.json({ success: true, message: 'Deleted' });
     }
 

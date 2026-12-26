@@ -419,4 +419,51 @@ export const api = {
   },
 
   getHealth: () => request('/health'),
+
+  // Focus Sessions (Week 4)
+  getFocusSessions: async () => {
+    try {
+      const res = await request('/focus-sessions');
+      if (res.success && res.data) {
+        writeLocalCache({
+          focusSessions: res.data.sessions || [],
+          focusStats: res.data.focusStats || getFocusStats(),
+        });
+        return { success: true, data: res.data };
+      }
+    } catch {
+      // Offline fallback
+    }
+    const cache = readLocalCache() || {};
+    return {
+      success: true,
+      data: {
+        sessions: cache.focusSessions || [],
+        focusStats: cache.focusStats || getFocusStats(),
+      },
+    };
+  },
+
+  logFocusSession: async (sessionData) => {
+    const res = await request('/focus-sessions', {
+      method: 'POST',
+      body: JSON.stringify(sessionData),
+    });
+    const cache = readLocalCache() || {};
+    const nextSessions = [res.data.session, ...(cache.focusSessions || [])];
+    writeLocalCache({
+      focusSessions: nextSessions,
+      focusStats: res.data.focusStats || getFocusStats(),
+    });
+    return { success: true, data: res.data };
+  },
+
+  deleteFocusSession: async (id) => {
+    await request(`/focus-sessions/${id}`, { method: 'DELETE' });
+    const cache = readLocalCache() || {};
+    writeLocalCache({
+      focusSessions: (cache.focusSessions || []).filter((s) => s._id !== id),
+    });
+    return { success: true, message: 'Deleted' };
+  },
 };

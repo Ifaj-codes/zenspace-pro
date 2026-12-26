@@ -4,9 +4,10 @@ import React, { useState, useEffect, useCallback } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { useAuth } from '../context/AuthContext';
-import { api } from '../lib/api';
+import { api, getFocusStats } from '../lib/api';
 import { playSuccessChime, playPopSound } from '../lib/sound';
 import Navbar from '../components/Navbar';
+import FocusTimerCard from '../components/FocusTimerCard';
 import CelebrationToast from '../components/CelebrationToast';
 import QuickAddModal from '../components/QuickAddModal';
 import TaskModal from '../components/TaskModal';
@@ -33,6 +34,7 @@ export default function DashboardPage() {
   const [tasks, setTasks] = useState([]);
   const [events, setEvents] = useState([]);
   const [notes, setNotes] = useState([]);
+  const [focusStats, setFocusStats] = useState(getFocusStats());
   const [loading, setLoading] = useState(true);
 
   const [quickTitle, setQuickTitle] = useState('');
@@ -84,14 +86,16 @@ export default function DashboardPage() {
     }
     try {
       setLoading(true);
-      const [tRes, eRes, nRes] = await Promise.all([
+      const [tRes, eRes, nRes, fRes] = await Promise.all([
         api.getTasks(),
         api.getEvents(),
         api.getNotes(),
+        api.getFocusSessions(),
       ]);
       if (tRes.success) setTasks(tRes.data);
       if (eRes.success) setEvents(eRes.data);
       if (nRes.success) setNotes(nRes.data);
+      if (fRes.success && fRes.data?.focusStats) setFocusStats(fRes.data.focusStats);
     } catch (e) {
       console.error(e);
     } finally {
@@ -498,6 +502,20 @@ export default function DashboardPage() {
           </section>
 
           <section className="lg:col-span-5 space-y-6">
+            <FocusTimerCard
+              compact
+              tasks={tasks}
+              focusMinutesToday={Number(focusStats?.focusMinutesToday) || 0}
+              dailyFocusGoal={Number(focusStats?.dailyFocusGoal) || 60}
+              onSessionLogged={(data, mins, mode) => {
+                if (data?.focusStats) setFocusStats(data.focusStats);
+                showCelebration(
+                  mode === 'Focus' ? `Logged ${mins}m focus sprint!` : `${mode} finished!`,
+                  mode === 'Focus' ? Math.max(15, mins) : 10
+                );
+              }}
+            />
+
             <div>
               <div className="flex items-center justify-between mb-3.5">
                 <h2 className="font-display font-extrabold text-lg text-ink-primary-light dark:text-ink-primary-dark flex items-center gap-2">

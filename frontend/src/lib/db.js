@@ -97,6 +97,16 @@ const mapNote = (row) => ({
   updatedAt: toIso(row.updated_at),
 });
 
+const mapFocusSession = (row) => ({
+  _id: row.id,
+  userId: row.user_id,
+  taskId: row.task_id || '',
+  taskTitle: row.task_title || 'General Focus Session',
+  mode: row.mode || 'Focus',
+  durationMinutes: Number(row.duration_minutes) || 25,
+  completedAt: toIso(row.completed_at),
+});
+
 async function seedStarterItemsPg(sql, userId) {
   const starter = serverStore.createStarterDataForUser(userId);
   for (const t of starter.tasks) {
@@ -117,6 +127,13 @@ async function seedStarterItemsPg(sql, userId) {
     await sql`
       INSERT INTO zenspace_notes (id, user_id, title, content, tags, is_pinned, color, created_at, updated_at)
       VALUES (${n._id}, ${userId}, ${n.title}, ${n.content}, ${JSON.stringify(n.tags || [])}::jsonb, ${Boolean(n.isPinned)}, ${n.color || 'default'}, ${n.createdAt}, ${n.updatedAt})
+      ON CONFLICT (id) DO NOTHING
+    `;
+  }
+  for (const fs of starter.focusSessions || []) {
+    await sql`
+      INSERT INTO zenspace_focus_sessions (id, user_id, task_id, task_title, mode, duration_minutes, completed_at)
+      VALUES (${fs._id}, ${userId}, ${fs.taskId || ''}, ${fs.taskTitle || 'General Focus Session'}, ${fs.mode || 'Focus'}, ${fs.durationMinutes || 25}, ${fs.completedAt})
       ON CONFLICT (id) DO NOTHING
     `;
   }
@@ -180,9 +197,22 @@ async function initSchema(sql) {
     )
   `;
 
+  await sql`
+    CREATE TABLE IF NOT EXISTS zenspace_focus_sessions (
+      id TEXT PRIMARY KEY,
+      user_id TEXT NOT NULL REFERENCES zenspace_users(id) ON DELETE CASCADE,
+      task_id TEXT NOT NULL DEFAULT '',
+      task_title TEXT NOT NULL DEFAULT 'General Focus Session',
+      mode TEXT NOT NULL DEFAULT 'Focus',
+      duration_minutes INTEGER NOT NULL DEFAULT 25,
+      completed_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+    )
+  `;
+
   await sql`CREATE INDEX IF NOT EXISTS idx_zenspace_tasks_user ON zenspace_tasks (user_id, created_at DESC)`;
   await sql`CREATE INDEX IF NOT EXISTS idx_zenspace_events_user ON zenspace_events (user_id, date ASC)`;
   await sql`CREATE INDEX IF NOT EXISTS idx_zenspace_notes_user ON zenspace_notes (user_id, is_pinned DESC, updated_at DESC)`;
+  await sql`CREATE INDEX IF NOT EXISTS idx_zenspace_focus_user ON zenspace_focus_sessions (user_id, completed_at DESC)`;
 
   // Idempotent seed for Demo account
   const existingDemo = await sql`
@@ -211,13 +241,13 @@ async function initSchema(sql) {
 async function ensureReady() {
   const sql = getSql();
   if (!sql) return null;
-  if (!globalThis.__zenspacePgReadyPromise) {
-    globalThis.__zenspacePgReadyPromise = initSchema(sql).catch((err) => {
-      globalThis.__zenspacePgReadyPromise = null;
+  if (!globalThis.__zenspacePgReadyPromiseV2) {
+    globalThis.__zenspacePgReadyPromiseV2 = initSchema(sql).catch((err) => {
+      globalThis.__zenspacePgReadyPromiseV2 = null;
       throw err;
     });
   }
-  await globalThis.__zenspacePgReadyPromise;
+  await globalThis.__zenspacePgReadyPromiseV2;
   return sql;
 }
 
@@ -379,16 +409,19 @@ export const db = {
       store.tasks = store.tasks.filter((t) => t.userId !== userId);
       store.events = store.events.filter((e) => e.userId !== userId);
       store.notes = store.notes.filter((n) => n.userId !== userId);
+      store.focusSessions = (store.focusSessions || []).filter((fs) => fs.userId !== userId);
       const starter = serverStore.createStarterDataForUser(userId);
       store.tasks.push(...starter.tasks);
       store.events.push(...starter.events);
       store.notes.push(...starter.notes);
+      store.focusSessions.push(...(starter.focusSessions || []));
       return true;
     }
 
     await sql`DELETE FROM zenspace_tasks WHERE user_id = ${userId}`;
     await sql`DELETE FROM zenspace_events WHERE user_id = ${userId}`;
     await sql`DELETE FROM zenspace_notes WHERE user_id = ${userId}`;
+    await sql`DELETE FROM zenspace_focus_sessions WHERE user_id = ${userId}`;
     await seedStarterItemsPg(sql, userId);
     await this.updateFocusStats(userId, DEFAULT_FOCUS_STATS);
     return true;
@@ -731,6 +764,81 @@ export const db = {
     }
     const rows = await sql`
       DELETE FROM zenspace_notes WHERE id = ${id} AND user_id = ${userId} RETURNING id
+    `;
+    return rows.length > 0;
+  },
+
+  // FOCUS SESSIONS (Week 4)
+  async listFocusSessions(userId) {
+    const sql = await ensureReady();
+    if (!sql) {
+      return (serverStore.getStore().focusSessions || []).filter((s) => s.userId === userId);
+    }
+    const rows = await sql`
+      SELECT * FROM zenspace_focus_sessions WHERE user_id = ${userId} ORDER BY completed_at DESC LIMIT 50
+    `;
+    return rows.map(mapFocusSession);
+  },
+
+  async createFocusSession(userId, data) {
+    const id = serverStore.generateId();
+    const now = new Date().toISOString();
+    const durationMinutes = Math.max(1, Math.min(180, Math.round(Number(data.durationMinutes) || 25)));
+    const mode = ['Focus', 'Short Break', 'Long Break'].includes(data.mode) ? data.mode : 'Focus';
+    const taskId = data.taskId ? String(data.taskId) : '';
+    const taskTitle = data.taskTitle ? String(data.taskTitle).trim() : 'General Focus Session';
+
+    const sql = await ensureReady();
+    let session;
+    if (!sql) {
+      session = {
+        _id: id,
+        userId,
+        taskId,
+        taskTitle,
+        mode,
+        durationMinutes,
+        completedAt: now,
+      };
+      if (!serverStore.getStore().focusSessions) serverStore.getStore().focusSessions = [];
+      serverStore.getStore().focusSessions.unshift(session);
+    } else {
+      const rows = await sql`
+        INSERT INTO zenspace_focus_sessions (id, user_id, task_id, task_title, mode, duration_minutes, completed_at)
+        VALUES (${id}, ${userId}, ${taskId}, ${taskTitle}, ${mode}, ${durationMinutes}, ${now})
+        RETURNING *
+      `;
+      session = mapFocusSession(rows[0]);
+    }
+
+    let focusStats = await this.getFocusStats(userId);
+    if (mode === 'Focus') {
+      const dayIdx = (new Date().getDay() + 6) % 7;
+      const weekly = Array.isArray(focusStats.weeklyMinutes) && focusStats.weeklyMinutes.length === 7
+        ? [...focusStats.weeklyMinutes]
+        : [...DEFAULT_FOCUS_STATS.weeklyMinutes];
+      weekly[dayIdx] = (Number(weekly[dayIdx]) || 0) + durationMinutes;
+      focusStats = await this.updateFocusStats(userId, {
+        focusMinutesToday: (Number(focusStats.focusMinutesToday) || 0) + durationMinutes,
+        weeklyMinutes: weekly,
+      });
+    }
+
+    return { session, focusStats };
+  },
+
+  async deleteFocusSession(userId, id) {
+    const sql = await ensureReady();
+    if (!sql) {
+      const store = serverStore.getStore();
+      const before = (store.focusSessions || []).length;
+      store.focusSessions = (store.focusSessions || []).filter(
+        (s) => !(s._id === id && s.userId === userId)
+      );
+      return store.focusSessions.length < before;
+    }
+    const rows = await sql`
+      DELETE FROM zenspace_focus_sessions WHERE id = ${id} AND user_id = ${userId} RETURNING id
     `;
     return rows.length > 0;
   },

@@ -1,4 +1,4 @@
-# ZenSpace — Progress Log (Weeks 1–3)
+# ZenSpace — Progress Log (Weeks 1–4)
 
 ## Completed Milestones
 
@@ -15,7 +15,11 @@
 - Built Markdown notes editor, live preview, `#tag` filtering, and pinned dashboard notes (`/notes`).
 - Connected **Neon Serverless PostgreSQL** (`src/lib/db.js`, `/api/[...path]`) for multi-device data persistence.
 
+### Week 4 — Pomodoro Study Timer & Session Tracking
+- Built reusable Pomodoro countdown gauge (`FocusTimerCard`) with `Focus` (`5m`, `15m`, `25m`, `45m`), `Short Break`, and `Long Break` modes plus task linking.
+- Added dedicated `/focus` Focus Studio page with daily focus goal progress, target presets, and session history.
+- Added `zenspace_focus_sessions` PostgreSQL table and `/api/focus-sessions` endpoints (`GET`, `POST`, `DELETE`) updating daily & weekly focus minutes.
+
 ## Planned Next
-- **Week 4:** Pomodoro study timer & session tracking.
-- **Week 5:** Weekly progress charts & due-date reminders.
-- **Week 6:** Final UI polish & testing.
+- **Week 5:** Weekly progress charts & due-date reminders / alarms.
+- **Week 6:** AI Study Assistant, final UI polish & testing.

@@ -10,6 +10,7 @@ import {
   Calendar,
   CheckSquare,
   FileText,
+  Timer,
   Plus,
   Sun,
   Moon,
@@ -33,6 +34,7 @@ export default function Navbar({ onOpenQuickAdd, onDataRefresh }) {
     { label: 'Today', href: '/', icon: Home, color: 'text-[#46a302]' },
     { label: 'Calendar', href: '/calendar', icon: Calendar, color: 'text-[#1899d6]' },
     { label: 'Tasks', href: '/tasks', icon: CheckSquare, color: 'text-[#e08400]' },
+    { label: 'Focus', href: '/focus', icon: Timer, color: 'text-[#ff4b4b]' },
     { label: 'Notes', href: '/notes', icon: FileText, color: 'text-[#2bb673]' },
   ];
 
