@@ -8,6 +8,7 @@ import { api, getFocusStats, saveFocusStats } from '../../lib/api';
 import { playPopSound } from '../../lib/sound';
 import Navbar from '../../components/Navbar';
 import FocusTimerCard from '../../components/FocusTimerCard';
+import RemindersCard from '../../components/RemindersCard';
 import CelebrationToast from '../../components/CelebrationToast';
 import QuickAddModal from '../../components/QuickAddModal';
 import {
@@ -307,6 +308,8 @@ export default function FocusPage() {
                 ))}
               </div>
             )}
+
+            <RemindersCard tasks={tasks} />
           </section>
         </div>
       </main>

@@ -7,6 +7,8 @@ import { useAuth } from '../context/AuthContext';
 import { api, getFocusStats } from '../lib/api';
 import { playSuccessChime, playPopSound } from '../lib/sound';
 import Navbar from '../components/Navbar';
+import ActivityRings from '../components/ActivityRings';
+import WeeklyFocusChart from '../components/WeeklyFocusChart';
 import FocusTimerCard from '../components/FocusTimerCard';
 import CelebrationToast from '../components/CelebrationToast';
 import QuickAddModal from '../components/QuickAddModal';
@@ -318,6 +320,25 @@ export default function DashboardPage() {
               {notes.length}
             </p>
           </Link>
+        </section>
+
+        {/* DAILY PROGRESS RINGS + WEEKLY FOCUS CHART */}
+        <section className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
+          <div className="lg:col-span-5">
+            <ActivityRings
+              completedTasks={completedTasks.length}
+              totalTasks={totalTasks}
+              notesCount={notes.length}
+              focusStats={focusStats}
+              onGoalsUpdated={(next) => setFocusStats(next)}
+            />
+          </div>
+          <div className="lg:col-span-7">
+            <WeeklyFocusChart
+              weeklyMinutes={focusStats?.weeklyMinutes}
+              tasks={tasks}
+            />
+          </div>
         </section>
 
         {/* PIXEL-ALIGNED QUICK ADD BAR */}

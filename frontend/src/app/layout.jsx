@@ -1,6 +1,7 @@
 import './globals.css';
 import { ThemeProvider } from '../context/ThemeContext';
 import { AuthProvider } from '../context/AuthContext';
+import AlarmMonitor from '../components/AlarmMonitor';
 
 export const metadata = {
   title: 'ZenSpace — Task, Calendar & Notes Workspace',
@@ -20,7 +21,10 @@ export default function RootLayout({ children }) {
       </head>
       <body className="bg-canvas-light dark:bg-canvas-dark text-ink-primary-light dark:text-ink-primary-dark min-h-screen antialiased transition-colors duration-150">
         <ThemeProvider>
-          <AuthProvider>{children}</AuthProvider>
+          <AuthProvider>
+            <AlarmMonitor />
+            {children}
+          </AuthProvider>
         </ThemeProvider>
       </body>
     </html>
