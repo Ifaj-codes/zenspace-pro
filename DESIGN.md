@@ -17,3 +17,4 @@
 - `zenspace_events` — scheduled calendar blocks synced with task deadlines
 - `zenspace_notes` — Markdown study/work notes with `tags` (JSONB) and `is_pinned`
 - `zenspace_focus_sessions` — completed Pomodoro & break sessions (`task_id`, `task_title`, `mode`, `duration_minutes`, `completed_at`)
+- `zenspace_alarms` — scheduled daily reminders (`title`, `alarm_time`, `repeat_daily`, `enabled`)

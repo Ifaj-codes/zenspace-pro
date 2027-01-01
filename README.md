@@ -23,7 +23,7 @@
 
 ---
 
-## Implemented Features (Weeks 1–4)
+## Implemented Features (Weeks 1–5)
 
 - **Authentication & User Workspaces (`/login`, `/register`):**
   - Email/password registration and login with `bcryptjs` password hashing and `jsonwebtoken` (JWT) session verification.
@@ -40,6 +40,10 @@
 - **Pomodoro Timer & Session Tracking (`/focus` & `/`):**
   - Configurable `Focus` (`5m`, `15m`, `25m`, `45m`), `Short Break`, and `Long Break` countdown gauge linked to pending tasks (`FocusTimerCard`).
   - Daily focus goal tracker, target presets, and persistent session history stored in `zenspace_focus_sessions`.
+- **Progress Rings, Weekly Charts & Reminders (`/` & `/focus`):**
+  - Concentric `ActivityRings` tracking daily `Tasks`, `Focus`, and `Notes` targets with editable goals.
+  - `WeeklyFocusChart` displaying 7-day focus minutes (`Mon`–`Sun`) and task category breakdown.
+  - `RemindersCard` & global `AlarmMonitor` for scheduled study alarms, audio chimes, and due-date reminders (`zenspace_alarms`).
 
 ---
 
@@ -57,14 +61,14 @@
 zenspace-pro/
 ├── frontend/
 │   ├── src/app/                 # Pages (/, /login, /register, /tasks, /calendar, /focus, /notes) & API routes
-│   ├── src/components/          # Navbar, FocusTimerCard, modals, MarkdownMessage, CleanSelect, CelebrationToast
+│   ├── src/components/          # Navbar, ActivityRings, WeeklyFocusChart, FocusTimerCard, RemindersCard, modals
 │   ├── src/context/             # AuthContext & ThemeContext
 │   ├── src/lib/                 # db.js (Neon SQL schema & queries), api.js, serverStore.js
 │   └── .env.example             # Required environment variables template
 ├── backend/                     # Express.js REST reference server
 ├── docs/screenshots/            # UI screenshots
 ├── DESIGN.md                    # Color tokens, typography, and SQL schema notes
-└── WEEKLY_PROGRESS.md           # Week 1–4 development milestones
+└── WEEKLY_PROGRESS.md           # Week 1–5 development milestones
 ```
 
 ---
@@ -78,6 +82,7 @@ Initialized automatically in [`frontend/src/lib/db.js`](frontend/src/lib/db.js):
 - **`zenspace_events`**: `id` (PK), `user_id` (FK -> `zenspace_users`), `title`, `description`, `date`, `start_time`, `end_time`, `category`, `location`, `created_at`
 - **`zenspace_notes`**: `id` (PK), `user_id` (FK -> `zenspace_users`), `title`, `content`, `tags` (`JSONB`), `is_pinned`, `color`, `created_at`, `updated_at`
 - **`zenspace_focus_sessions`**: `id` (PK), `user_id` (FK -> `zenspace_users`), `task_id`, `task_title`, `mode`, `duration_minutes`, `completed_at`
+- **`zenspace_alarms`**: `id` (PK), `user_id` (FK -> `zenspace_users`), `title`, `alarm_time`, `repeat_daily`, `enabled`, `created_at`
 
 ---
 
@@ -93,6 +98,7 @@ Initialized automatically in [`frontend/src/lib/db.js`](frontend/src/lib/db.js):
 | `GET / POST / PUT / DELETE` | `/api/tasks`, `/api/events`, `/api/notes` | User-scoped CRUD endpoints |
 | `GET / POST / DELETE` | `/api/focus-sessions` | Pomodoro & focus sprint logging and session history |
 | `GET / PUT` | `/api/focus-stats` | Daily focus target and accumulated focus minutes |
+| `GET / POST / PUT / DELETE` | `/api/alarms` | Scheduled reminder alarms and due-date notifications |
 
 ---
 

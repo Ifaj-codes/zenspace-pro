@@ -1,4 +1,4 @@
-# ZenSpace — Progress Log (Weeks 1–4)
+# ZenSpace — Progress Log (Weeks 1–5)
 
 ## Completed Milestones
 
@@ -20,6 +20,10 @@
 - Added dedicated `/focus` Focus Studio page with daily focus goal progress, target presets, and session history.
 - Added `zenspace_focus_sessions` PostgreSQL table and `/api/focus-sessions` endpoints (`GET`, `POST`, `DELETE`) updating daily & weekly focus minutes.
 
+### Week 5 — Progress Rings, Weekly Charts & Reminders
+- Built 3-ring `ActivityRings` dashboard card (`Tasks`, `Focus`, `Notes`) with editable daily goal targets.
+- Added `WeeklyFocusChart` showing 7-day focus minutes (`Mon`–`Sun`), 7-day average, and task category breakdown.
+- Added `zenspace_alarms` PostgreSQL table, `/api/alarms` CRUD routes, `RemindersCard` UI inside `/focus`, due-date alerts, and global `AlarmMonitor` notifications.
+
 ## Planned Next
-- **Week 5:** Weekly progress charts & due-date reminders / alarms.
 - **Week 6:** AI Study Assistant, final UI polish & testing.
