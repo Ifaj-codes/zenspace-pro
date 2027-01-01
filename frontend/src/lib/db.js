@@ -107,6 +107,16 @@ const mapFocusSession = (row) => ({
   completedAt: toIso(row.completed_at),
 });
 
+const mapAlarm = (row) => ({
+  _id: row.id,
+  userId: row.user_id,
+  title: row.title || 'Reminder',
+  alarmTime: row.alarm_time || '09:00',
+  repeatDaily: Boolean(row.repeat_daily),
+  enabled: Boolean(row.enabled),
+  createdAt: toIso(row.created_at),
+});
+
 async function seedStarterItemsPg(sql, userId) {
   const starter = serverStore.createStarterDataForUser(userId);
   for (const t of starter.tasks) {
@@ -134,6 +144,13 @@ async function seedStarterItemsPg(sql, userId) {
     await sql`
       INSERT INTO zenspace_focus_sessions (id, user_id, task_id, task_title, mode, duration_minutes, completed_at)
       VALUES (${fs._id}, ${userId}, ${fs.taskId || ''}, ${fs.taskTitle || 'General Focus Session'}, ${fs.mode || 'Focus'}, ${fs.durationMinutes || 25}, ${fs.completedAt})
+      ON CONFLICT (id) DO NOTHING
+    `;
+  }
+  for (const al of starter.alarms || []) {
+    await sql`
+      INSERT INTO zenspace_alarms (id, user_id, title, alarm_time, repeat_daily, enabled, created_at)
+      VALUES (${al._id}, ${userId}, ${al.title}, ${al.alarmTime}, ${Boolean(al.repeatDaily)}, ${Boolean(al.enabled)}, ${al.createdAt})
       ON CONFLICT (id) DO NOTHING
     `;
   }
@@ -209,10 +226,23 @@ async function initSchema(sql) {
     )
   `;
 
+  await sql`
+    CREATE TABLE IF NOT EXISTS zenspace_alarms (
+      id TEXT PRIMARY KEY,
+      user_id TEXT NOT NULL REFERENCES zenspace_users(id) ON DELETE CASCADE,
+      title TEXT NOT NULL,
+      alarm_time TEXT NOT NULL,
+      repeat_daily BOOLEAN NOT NULL DEFAULT TRUE,
+      enabled BOOLEAN NOT NULL DEFAULT TRUE,
+      created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+    )
+  `;
+
   await sql`CREATE INDEX IF NOT EXISTS idx_zenspace_tasks_user ON zenspace_tasks (user_id, created_at DESC)`;
   await sql`CREATE INDEX IF NOT EXISTS idx_zenspace_events_user ON zenspace_events (user_id, date ASC)`;
   await sql`CREATE INDEX IF NOT EXISTS idx_zenspace_notes_user ON zenspace_notes (user_id, is_pinned DESC, updated_at DESC)`;
   await sql`CREATE INDEX IF NOT EXISTS idx_zenspace_focus_user ON zenspace_focus_sessions (user_id, completed_at DESC)`;
+  await sql`CREATE INDEX IF NOT EXISTS idx_zenspace_alarms_user ON zenspace_alarms (user_id, alarm_time ASC)`;
 
   // Idempotent seed for Demo account
   const existingDemo = await sql`
@@ -241,13 +271,13 @@ async function initSchema(sql) {
 async function ensureReady() {
   const sql = getSql();
   if (!sql) return null;
-  if (!globalThis.__zenspacePgReadyPromiseV2) {
-    globalThis.__zenspacePgReadyPromiseV2 = initSchema(sql).catch((err) => {
-      globalThis.__zenspacePgReadyPromiseV2 = null;
+  if (!globalThis.__zenspacePgReadyPromiseV3) {
+    globalThis.__zenspacePgReadyPromiseV3 = initSchema(sql).catch((err) => {
+      globalThis.__zenspacePgReadyPromiseV3 = null;
       throw err;
     });
   }
-  await globalThis.__zenspacePgReadyPromiseV2;
+  await globalThis.__zenspacePgReadyPromiseV3;
   return sql;
 }
 
@@ -410,11 +440,13 @@ export const db = {
       store.events = store.events.filter((e) => e.userId !== userId);
       store.notes = store.notes.filter((n) => n.userId !== userId);
       store.focusSessions = (store.focusSessions || []).filter((fs) => fs.userId !== userId);
+      store.alarms = (store.alarms || []).filter((a) => a.userId !== userId);
       const starter = serverStore.createStarterDataForUser(userId);
       store.tasks.push(...starter.tasks);
       store.events.push(...starter.events);
       store.notes.push(...starter.notes);
       store.focusSessions.push(...(starter.focusSessions || []));
+      store.alarms.push(...(starter.alarms || []));
       return true;
     }
 
@@ -422,6 +454,7 @@ export const db = {
     await sql`DELETE FROM zenspace_events WHERE user_id = ${userId}`;
     await sql`DELETE FROM zenspace_notes WHERE user_id = ${userId}`;
     await sql`DELETE FROM zenspace_focus_sessions WHERE user_id = ${userId}`;
+    await sql`DELETE FROM zenspace_alarms WHERE user_id = ${userId}`;
     await seedStarterItemsPg(sql, userId);
     await this.updateFocusStats(userId, DEFAULT_FOCUS_STATS);
     return true;
@@ -839,6 +872,85 @@ export const db = {
     }
     const rows = await sql`
       DELETE FROM zenspace_focus_sessions WHERE id = ${id} AND user_id = ${userId} RETURNING id
+    `;
+    return rows.length > 0;
+  },
+
+  // ALARMS & REMINDERS
+  async listAlarms(userId) {
+    const sql = await ensureReady();
+    if (!sql) {
+      return (serverStore.getStore().alarms || []).filter((a) => a.userId === userId);
+    }
+    const rows = await sql`
+      SELECT * FROM zenspace_alarms WHERE user_id = ${userId} ORDER BY alarm_time ASC
+    `;
+    return rows.map(mapAlarm);
+  },
+
+  async createAlarm(userId, data) {
+    const id = serverStore.generateId();
+    const now = new Date().toISOString();
+    const title = String(data.title || 'Study Reminder').trim();
+    const alarmTime = String(data.alarmTime || '09:00').trim();
+    const repeatDaily = data.repeatDaily !== undefined ? Boolean(data.repeatDaily) : true;
+    const enabled = data.enabled !== undefined ? Boolean(data.enabled) : true;
+
+    const sql = await ensureReady();
+    if (!sql) {
+      const item = { _id: id, userId, title, alarmTime, repeatDaily, enabled, createdAt: now };
+      if (!serverStore.getStore().alarms) serverStore.getStore().alarms = [];
+      serverStore.getStore().alarms.push(item);
+      return item;
+    }
+
+    const rows = await sql`
+      INSERT INTO zenspace_alarms (id, user_id, title, alarm_time, repeat_daily, enabled, created_at)
+      VALUES (${id}, ${userId}, ${title}, ${alarmTime}, ${repeatDaily}, ${enabled}, ${now})
+      RETURNING *
+    `;
+    return mapAlarm(rows[0]);
+  },
+
+  async updateAlarm(userId, id, updates) {
+    const sql = await ensureReady();
+    if (!sql) {
+      const store = serverStore.getStore();
+      const idx = (store.alarms || []).findIndex((a) => a._id === id && a.userId === userId);
+      if (idx === -1) return null;
+      store.alarms[idx] = { ...store.alarms[idx], ...updates };
+      return store.alarms[idx];
+    }
+
+    const existing = await sql`
+      SELECT * FROM zenspace_alarms WHERE id = ${id} AND user_id = ${userId} LIMIT 1
+    `;
+    if (existing.length === 0) return null;
+    const cur = mapAlarm(existing[0]);
+
+    const rows = await sql`
+      UPDATE zenspace_alarms
+      SET
+        title = ${updates.title !== undefined ? String(updates.title).trim() : cur.title},
+        alarm_time = ${updates.alarmTime !== undefined ? String(updates.alarmTime).trim() : cur.alarmTime},
+        repeat_daily = ${updates.repeatDaily !== undefined ? Boolean(updates.repeatDaily) : cur.repeatDaily},
+        enabled = ${updates.enabled !== undefined ? Boolean(updates.enabled) : cur.enabled}
+      WHERE id = ${id} AND user_id = ${userId}
+      RETURNING *
+    `;
+    return mapAlarm(rows[0]);
+  },
+
+  async deleteAlarm(userId, id) {
+    const sql = await ensureReady();
+    if (!sql) {
+      const store = serverStore.getStore();
+      const before = (store.alarms || []).length;
+      store.alarms = (store.alarms || []).filter((a) => !(a._id === id && a.userId === userId));
+      return store.alarms.length < before;
+    }
+    const rows = await sql`
+      DELETE FROM zenspace_alarms WHERE id = ${id} AND user_id = ${userId} RETURNING id
     `;
     return rows.length > 0;
   },

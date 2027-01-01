@@ -466,4 +466,49 @@ export const api = {
     });
     return { success: true, message: 'Deleted' };
   },
+
+  // Alarms & Reminders (Week 5)
+  getAlarms: async () => {
+    try {
+      const res = await request('/alarms');
+      if (res.success) {
+        writeLocalCache({ alarms: res.data || [] });
+        return { success: true, data: res.data || [] };
+      }
+    } catch {
+      // Offline fallback
+    }
+    return { success: true, data: readLocalCache()?.alarms || [] };
+  },
+
+  createAlarm: async (alarmData) => {
+    const res = await request('/alarms', {
+      method: 'POST',
+      body: JSON.stringify(alarmData),
+    });
+    const cache = readLocalCache() || {};
+    writeLocalCache({ alarms: [...(cache.alarms || []), res.data] });
+    return { success: true, data: res.data };
+  },
+
+  updateAlarm: async (id, updates) => {
+    const res = await request(`/alarms/${id}`, {
+      method: 'PUT',
+      body: JSON.stringify(updates),
+    });
+    const cache = readLocalCache() || {};
+    writeLocalCache({
+      alarms: (cache.alarms || []).map((a) => (a._id === id ? res.data : a)),
+    });
+    return { success: true, data: res.data };
+  },
+
+  deleteAlarm: async (id) => {
+    await request(`/alarms/${id}`, { method: 'DELETE' });
+    const cache = readLocalCache() || {};
+    writeLocalCache({
+      alarms: (cache.alarms || []).filter((a) => a._id !== id),
+    });
+    return { success: true, message: 'Deleted' };
+  },
 };

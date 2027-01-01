@@ -62,6 +62,11 @@ export async function GET(request, { params }) {
       return NextResponse.json({ success: true, data: { sessions, focusStats } });
     }
 
+    if (fullPath === 'alarms') {
+      const list = await db.listAlarms(user.id);
+      return NextResponse.json({ success: true, data: list });
+    }
+
     if (fullPath === 'sync/overview') {
       const today = new Date().toISOString().split('T')[0];
       const [userTasks, userEvents, userNotes] = await Promise.all([
@@ -332,6 +337,14 @@ export async function POST(request, { params }) {
       return NextResponse.json({ success: true, data: result }, { status: 201 });
     }
 
+    if (fullPath === 'alarms') {
+      if (!body.alarmTime) {
+        return NextResponse.json({ success: false, message: 'Alarm time is required' }, { status: 400 });
+      }
+      const created = await db.createAlarm(user.id, body);
+      return NextResponse.json({ success: true, data: created }, { status: 201 });
+    }
+
     return NextResponse.json({ success: false, message: 'Route not found' }, { status: 404 });
   } catch (err) {
     console.error('POST /api error:', err);
@@ -386,6 +399,11 @@ export async function PUT(request, { params }) {
 
     if (path[0] === 'notes' && path[1]) {
       const updated = await db.updateNote(user.id, path[1], body);
+      if (updated) return NextResponse.json({ success: true, data: updated });
+    }
+
+    if (path[0] === 'alarms' && path[1]) {
+      const updated = await db.updateAlarm(user.id, path[1], body);
       if (updated) return NextResponse.json({ success: true, data: updated });
     }
 
@@ -447,6 +465,11 @@ export async function DELETE(request, { params }) {
 
     if (path[0] === 'focus-sessions' && path[1]) {
       const deleted = await db.deleteFocusSession(user.id, path[1]);
+      if (deleted) return NextResponse.json({ success: true, message: 'Deleted' });
+    }
+
+    if (path[0] === 'alarms' && path[1]) {
+      const deleted = await db.deleteAlarm(user.id, path[1]);
       if (deleted) return NextResponse.json({ success: true, message: 'Deleted' });
     }
 

@@ -147,6 +147,17 @@ export const createStarterDataForUser = (userId) => ({
       completedAt: new Date().toISOString(),
     },
   ],
+  alarms: [
+    {
+      _id: generateId(),
+      userId,
+      title: 'Evening Study Review',
+      alarmTime: '20:00',
+      repeatDaily: true,
+      enabled: true,
+      createdAt: new Date().toISOString(),
+    },
+  ],
 });
 
 const starter = createStarterDataForUser(demoUserId);
@@ -168,6 +179,7 @@ let store = {
   events: starter.events,
   notes: starter.notes,
   focusSessions: starter.focusSessions,
+  alarms: starter.alarms,
 };
 
 export const serverStore = {
